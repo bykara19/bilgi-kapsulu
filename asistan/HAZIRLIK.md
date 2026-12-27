@@ -43,6 +43,7 @@ OpenClaw ve benzerleri kurulmayacak. Güvenlik incelemeleri çok sayıda açık 
 - 27 Aralık 2026: Komut yolu hem ses hem telefondan yazı. Yazı için Claude uygulaması (uzaktan kontrol), ses için masaüstündeki sesli arama. Uzaktayken ses için telefondaki Claude Code sesli araması, yalnız bulut oturumunda belgelenmiş. İkisi aynı oturuma bağlanacak, aynı hafızayı kullanacak. Bu birlikte çalışma kurulumda sınanacak.
 
 - 27 Aralık 2026: Hedef, telefondan sesle bilgisayarın tamamını yönetmek (uygulamalar, masaüstü, site girişleri). Hazır özellikler bunu tek başına karşılamadığı için kendi uygulamamız yazıldı. Önceki "ses için hazır sesli arama" kararı yedek yol oldu.
+- Telefon iPhone. Mikrofon yalnız Safari sayfasında çalışır, bu yüzden ana ekrana web uygulaması olarak eklenmez.
 - Taslak Linux'ta sanal ekran ve gerçek Claude ile denendi: eşleşme, elle dokunma, komut, onay, telefondan şifre girişi, durdurma. Mikrofon, sesli okuma, Tailscale ve Windows denenmedi.
 
 ## Başlamadan önce netleşecekler

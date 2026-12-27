@@ -17,6 +17,8 @@ function yolla(m) {
   if (ws && ws.readyState === 1) { ws.send(JSON.stringify(m)); return true; }
   ekle('hata', 'Gönderilemedi, bilgisayara bağlantı yok.'); return false;
 }
+// Telefon kilitlenince bağlantı sessizce kopabiliyor. Dönünce tazele.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ws && ws.readyState === 1) ws.close(); });
 $('eslesForm').onsubmit = async e => {
   e.preventDefault(); $('eslesHata').textContent = '';
   const r = await fetch('/esles', { method: 'POST', body: JSON.stringify({ kod: $('kod').value }) });
@@ -48,11 +50,12 @@ function siradaki() {
   $('onayPencere').textContent = soru.pencere ? 'Öndeki pencere: ' + soru.pencere : '';
   $('onayAyrinti').textContent = soru.ayrinti || ''; $('onay').querySelector('details').hidden = g;
   $('gizliDeger').hidden = !g; $('gizliDeger').value = ''; $('evet').textContent = g ? 'Bilgisayara yaz' : 'İzin ver';
+  $('sesleCevap').hidden = !Tanima || g || !!soru.kritik;
   $('onay').showModal();
   if (g || soru.kritik) onayGoster(soru.id);
   if (navigator.vibrate) navigator.vibrate(200);
   oku(g ? soru.ne + ' gerekiyor. Telefona yaz.' : soru.kritik ? 'Önemli işlem. ' + soru.baslik + '. Onay için ekrana dokun.' : soru.baslik + '. Yapayım mı?',
-    () => { if (eldeSes && soru && !g && !soru.kritik) dinle(); });
+    () => { if (eldeSes && soru && !g && !soru.kritik) dinle(true); });
 }
 async function onayGoster(id) {
   const r = await fetch('/ekran.jpg').catch(() => null);
@@ -69,16 +72,47 @@ $('onay').oncancel = e => { e.preventDefault(); cevap(false); };
 
 // --- ses ---
 const Tanima = window.SpeechRecognition || window.webkitSpeechRecognition;
-let tanima = null;
-function dinle() {
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+let tanima = null, dinlemeyiBitir = null;
+// iPhone'da konuşmanın bittiği her zaman bildirilmiyor. Sessizliği kendimiz ölçüyoruz.
+function dinle(kendiliginden) {
   if (tanima) return;
-  speechSynthesis.cancel(); tanima = new Tanima(); tanima.lang = 'tr-TR'; tanima.interimResults = true;
-  let son = '';
-  tanima.onresult = e => { son = [...e.results].map(r => r[0].transcript).join(' '); if (!soru) $('komut').value = son; };
-  tanima.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') ekle('hata', e.error === 'not-allowed' ? 'Mikrofon izni kapalı. Tarayıcı ayarından aç.' : 'Ses alınamadı: ' + e.error); };
-  tanima.onend = () => { tanima = null; $('mik').classList.remove('dinliyor'); $('mik').textContent = 'Konuş'; if (son.trim()) soylendi(son.trim()); };
-  tanima.start(); $('mik').classList.add('dinliyor'); $('mik').textContent = 'Dinliyor';
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const t = tanima = new Tanima(); t.lang = 'tr-TR'; t.interimResults = true; t.continuous = false;
+  let son = '', sayac = 0, bitti = false;
+  const kapat = () => {
+    if (bitti) return; bitti = true; clearTimeout(sayac); tanima = null; dinlemeyiBitir = null;
+    $('mik').classList.remove('dinliyor'); $('mik').textContent = 'Konuş'; $('sesleCevap').textContent = 'Sesle cevapla';
+    if (son.trim()) soylendi(son.trim());
+  };
+  const bitir = dinlemeyiBitir = () => {
+    clearTimeout(sayac); try { t.stop(); } catch { /* zaten durmuş */ }
+    sayac = setTimeout(() => { kapat(); try { t.abort(); } catch { /* zaten durmuş */ } }, 1200);
+  };
+  t.onresult = e => {
+    if (bitti) return;
+    son = [...e.results].map(r => r[0].transcript).join(' '); if (!soru) $('komut').value = son;
+    clearTimeout(sayac); sayac = setTimeout(bitir, 1800);
+  };
+  t.onerror = e => { if (!bitti && !['no-speech', 'aborted'].includes(e.error)) sesHatasi(e.error, kendiliginden); };
+  t.onend = kapat;
+  try { t.start(); } catch { sesHatasi('not-allowed', kendiliginden); return kapat(); }
+  $('mik').classList.add('dinliyor'); $('mik').textContent = 'Dinliyor'; $('sesleCevap').textContent = 'Dinliyor';
+  sayac = setTimeout(bitir, 10000);
 }
+function sesHatasi(kod, kendiliginden) {
+  if (kendiliginden) return; // Dokunmadan açılamadı. Düğmeler zaten ekranda.
+  ekle('hata', kod === 'service-not-allowed' && iphone ? (navigator.standalone
+      ? 'Ana ekrandan açılan sürümde mikrofon çalışmıyor. Sayfayı Safari\'den aç.'
+      : 'Ses hizmeti kapalı. iPhone Ayarları\'nda Siri ve Dikte açık olmalı.')
+    : kod === 'not-allowed' ? (iphone ? 'Mikrofon izni kapalı. Safari\'nin sayfa ayarlarından Mikrofon için izin ver.' : 'Mikrofon izni kapalı. Tarayıcı ayarından aç.')
+    : 'Ses alınamadı: ' + kod);
+}
+// iPhone ilk sesli okumaya ancak bir dokunuşta izin veriyor.
+document.addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+}, { once: true });
 function soylendi(s) {
   const k = s.toLocaleLowerCase('tr').replace(/[.!?,]/g, '').trim();
   if (/^(dur|durdur|jarvis dur|hemen dur)$/.test(k)) { $('komut').value = ''; return $('dur').click(); }
@@ -91,8 +125,9 @@ function soylendi(s) {
 }
 $('mik').onclick = () => {
   if (!Tanima) { ekle('hata', 'Bu tarayıcı sesi yazıya çevirmiyor. Klavyendeki mikrofonu kullan.'); $('komut').focus(); return; }
-  eldeSes = true; if (tanima) tanima.stop(); else dinle();
+  eldeSes = true; if (tanima) dinlemeyiBitir(); else dinle();
 };
+$('sesleCevap').onclick = () => { if (tanima) dinlemeyiBitir(); else dinle(); };
 function oku(metin, bitince) {
   if (!$('sesli').checked || !('speechSynthesis' in window)) { if (bitince) bitince(); return; }
   const u = new SpeechSynthesisUtterance(metin.replace(/https?:\/\/\S+/g, 'bağlantı').replace(/[*_#`|]/g, ''));

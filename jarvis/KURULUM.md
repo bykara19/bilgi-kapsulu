@@ -19,8 +19,11 @@ Telefondaki sayfadan sesle ya da yazıyla komut verirsin. Claude bilgisayarını
 
 ## Telefonda
 1. Tailscale uygulamasını kur, aynı hesapla gir.
-2. Adresi Chrome'da (iPhone'da Safari) aç, 8 haneli kodu gir.
-3. Konuş düğmesine bas, mikrofona izin ver. İstersen sayfayı ana ekrana ekle.
+2. iPhone Ayarları'nda Siri ve Dikte'nin açık olduğuna bak. Kapalıysa Safari sesi yazıya çevirmez.
+3. Adresi **Safari'de** aç, 8 haneli kodu gir. (Android'de Chrome.)
+4. Konuş düğmesine bas, mikrofona ve konuşma tanımaya izin ver. Susunca komut kendiliğinden gider.
+5. Ana ekrana eklerken "Web Uygulaması Olarak Aç" seçeneğini **kapat**. Açık kalırsa mikrofon çalışmaz.
+6. Sesli cevap duyulmuyorsa telefonun sessiz düğmesine ve sesine bak.
 
 ## İlk sınama sırası
 1. Ekran sekmesinde görüntü geliyor mu, dokunduğun yere tıklıyor mu.
@@ -43,7 +46,8 @@ Telefondaki sayfadan sesle ya da yazıyla komut verirsin. Claude bilgisayarını
 - Şifre alana girdikten sonra "göster" düğmesine basılırsa ekran görüntüsünde görünür.
 - Ekran görüntüleri işlenmek için Anthropic'e gider. Ses, telefonun tarayıcısının kendi hizmetinde (Google ya da Apple) yazıya çevrilebilir.
 - "Robot değilim" doğrulamasını Claude çözmez, Ekran sekmesinden sen yaparsın.
-- iPhone'da ana ekrana eklenen sürümde mikrofon çalışmayabilir. Olmazsa Safari'den aç ya da klavyenin mikrofonunu kullan.
+- iPhone'da mikrofon yalnız Safari sayfasında çalışır, ana ekrana web uygulaması olarak eklenen sürümde çalışmaz (WebKit hata kaydı 225298). Yedek yol klavyenin mikrofonudur.
+- iPhone ekranı kilitliyken ya da başka uygulamadayken Jarvis dinlemez ve onay isteği görünmez. Onay 2 dakika içinde gelmezse iş reddedilir.
 - Kullanım Claude aboneliğinin sınırlarından düşer. Ekranla yapılan işler daha çok harcar.
 
 ## Telefon kaybolursa

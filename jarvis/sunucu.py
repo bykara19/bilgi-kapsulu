@@ -62,7 +62,7 @@ def ayni_site(istek: web.Request) -> bool:
 @web.middleware
 async def koruma(istek: web.Request, handler):
     acik = istek.path in {"/", "/esles", "/web/uygulama.js", "/web/stil.css", "/web/manifest.json",
-                          "/web/simge.svg"}
+                          "/web/simge.svg", "/web/simge.png"}
     if not acik and not istek.app[KAPI].tanidik(istek):
         raise web.HTTPUnauthorized(text="Eşleşmemiş cihaz")
     if (istek.method != "GET" or istek.path == "/ws") and not ayni_site(istek):
