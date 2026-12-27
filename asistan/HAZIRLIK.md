@@ -39,8 +39,10 @@ OpenClaw ve benzerleri kurulmayacak. Güvenlik incelemeleri çok sayıda açık 
 ## Denenen
 `claude-agent-sdk` 0.2.205 ayrı bir ortama kuruldu ve yüklendi. İzin kapısı, hafıza, oturum sürdürme, skill ve harcama sınırı seçenekleri mevcut. Uçtan uca çalışma denenmedi.
 
+## Verilen kararlar
+- 27 Aralık 2026: Komut yolu hem ses hem telefondan yazı. Yazı için Claude uygulaması (uzaktan kontrol), ses için masaüstündeki sesli arama. İkisi aynı oturuma bağlanacak, aynı hafızayı kullanacak. Bu birlikte çalışma kurulumda sınanacak.
+
 ## Başlamadan önce netleşecekler
-- Komut yolu: ses, Telegram, Claude uygulaması ya da birkaçı.
 - Bilgisayar sürekli açık kalacak mı.
 - Hangi işler onaysız yapılabilir.
 - Ekran kartı (yalnız yerel ses için).
