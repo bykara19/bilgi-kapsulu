@@ -1,6 +1,6 @@
 # Kişisel asistan: hazırlık notu
 
-Okuma günü: 27 Aralık 2026. Henüz hiçbir şey kurulmadı.
+Okuma günü: 27 Aralık 2026. Henüz hiçbir şey kurulmadı. İkinci araştırma turu: `asistan/BENZERLERI.md`.
 
 ## Karar
 Beyin Claude, gövde kullanıcının bilgisayarındaki Claude Code, komut yolu telefon ve ses.
@@ -40,7 +40,7 @@ OpenClaw ve benzerleri kurulmayacak. Güvenlik incelemeleri çok sayıda açık 
 `claude-agent-sdk` 0.2.205 ayrı bir ortama kuruldu ve yüklendi. İzin kapısı, hafıza, oturum sürdürme, skill ve harcama sınırı seçenekleri mevcut. Uçtan uca çalışma denenmedi.
 
 ## Verilen kararlar
-- 27 Aralık 2026: Komut yolu hem ses hem telefondan yazı. Yazı için Claude uygulaması (uzaktan kontrol), ses için masaüstündeki sesli arama. İkisi aynı oturuma bağlanacak, aynı hafızayı kullanacak. Bu birlikte çalışma kurulumda sınanacak.
+- 27 Aralık 2026: Komut yolu hem ses hem telefondan yazı. Yazı için Claude uygulaması (uzaktan kontrol), ses için masaüstündeki sesli arama. Uzaktayken ses için telefondaki Claude Code sesli araması, yalnız bulut oturumunda belgelenmiş. İkisi aynı oturuma bağlanacak, aynı hafızayı kullanacak. Bu birlikte çalışma kurulumda sınanacak.
 
 ## Başlamadan önce netleşecekler
 - Bilgisayar sürekli açık kalacak mı.
