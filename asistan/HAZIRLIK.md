@@ -1,6 +1,6 @@
 # Kişisel asistan: hazırlık notu
 
-Okuma günü: 27 Aralık 2026. Henüz hiçbir şey kurulmadı. İkinci araştırma turu: `asistan/BENZERLERI.md`.
+Okuma günü: 27 Aralık 2026. Kullanıcının bilgisayarına henüz hiçbir şey kurulmadı. Uygulama taslağı: `jarvis/`, kurulum: `jarvis/KURULUM.md`. İkinci araştırma turu: `asistan/BENZERLERI.md`.
 
 ## Karar
 Beyin Claude, gövde kullanıcının bilgisayarındaki Claude Code, komut yolu telefon ve ses.
@@ -41,6 +41,9 @@ OpenClaw ve benzerleri kurulmayacak. Güvenlik incelemeleri çok sayıda açık 
 
 ## Verilen kararlar
 - 27 Aralık 2026: Komut yolu hem ses hem telefondan yazı. Yazı için Claude uygulaması (uzaktan kontrol), ses için masaüstündeki sesli arama. Uzaktayken ses için telefondaki Claude Code sesli araması, yalnız bulut oturumunda belgelenmiş. İkisi aynı oturuma bağlanacak, aynı hafızayı kullanacak. Bu birlikte çalışma kurulumda sınanacak.
+
+- 27 Aralık 2026: Hedef, telefondan sesle bilgisayarın tamamını yönetmek (uygulamalar, masaüstü, site girişleri). Hazır özellikler bunu tek başına karşılamadığı için kendi uygulamamız yazıldı. Önceki "ses için hazır sesli arama" kararı yedek yol oldu.
+- Taslak Linux'ta sanal ekran ve gerçek Claude ile denendi: eşleşme, elle dokunma, komut, onay, telefondan şifre girişi, durdurma. Mikrofon, sesli okuma, Tailscale ve Windows denenmedi.
 
 ## Başlamadan önce netleşecekler
 - Bilgisayar sürekli açık kalacak mı.

@@ -1,0 +1,7 @@
+jarvis/veri/
+jarvis/.venv/
+jarvis/ayarlar.json
+jarvis/calisma/*
+!jarvis/calisma/.gitkeep
+__pycache__/
+.pytest_cache/

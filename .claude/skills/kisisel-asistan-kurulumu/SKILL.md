@@ -10,6 +10,9 @@ Kararların gerekçesi ve kaynaklar: `asistan/HAZIRLIK.md`. Benzer projelerden a
 ## Temel karar
 Sıfırdan model eğitme, yeni ajan motoru da yazma. Asistan, kullanıcının bilgisayarında çalışan Claude Code'dur. Kimlik, hafıza ve yetenekler onun üstüne dosya olarak eklenir. Kendi kodumuz yalnız resmî özelliğin yetmediği yere yazılır (örnek: uyandırma sözcüğü).
 
+## Var olan uygulama
+`jarvis/` telefondan ses ve yazıyla bilgisayarı yöneten taslaktır. Kurulum ve sınama sırası `jarvis/KURULUM.md` içinde. İzin mantığını değiştirince `jarvis/testler` çalıştırılır.
+
 ## Kurulum sırası
 Her aşama çalıştığı görülmeden sonrakine geçilmez.
 1. **Gövde:** Claude Desktop güncel, ayrı bir asistan klasörü, uzaktan kontrol açık. Sınama: telefondan yazılan komut bilgisayarda dosya oluşturuyor.

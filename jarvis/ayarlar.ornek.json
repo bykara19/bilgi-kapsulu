@@ -1,0 +1,10 @@
+{
+  "ad": "Jarvis",
+  "hitap": "",
+  "port": 8765,
+  "model": "claude-opus-5-6",
+  "caba": "medium",
+  "tam_kontrol_dakika": 30,
+  "onay_bekleme_saniye": 120,
+  "abonelikle_calis": true
+}
