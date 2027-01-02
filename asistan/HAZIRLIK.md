@@ -1,6 +1,6 @@
 # Kişisel asistan: hazırlık notu
 
-Okuma günü: 27 Aralık 2026. Kullanıcının bilgisayarına henüz hiçbir şey kurulmadı. Uygulama taslağı: `jarvis/`, kurulum: `jarvis/KURULUM.md`. İkinci araştırma turu: `asistan/BENZERLERI.md`.
+Okuma günü: 27 Aralık 2026. Jarvis 2 Ocak 2027'de kullanıcının bilgisayarına kuruldu ve denendi. Uygulama taslağı: `jarvis/`, kurulum: `jarvis/KURULUM.md`. İkinci araştırma turu: `asistan/BENZERLERI.md`.
 
 ## Karar
 Beyin Claude, gövde kullanıcının bilgisayarındaki Claude Code, komut yolu telefon ve ses.

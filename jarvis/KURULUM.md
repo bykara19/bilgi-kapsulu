@@ -1,12 +1,12 @@
 # Jarvis kurulumu
 
-Durum: taslak. Linux'ta sanal ekranla uçtan uca denendi, **Windows'ta henüz denenmedi**.
+Durum: 2 Ocak 2027'de Windows'a kuruldu. Görüntü, tıklama, sesli komut, yazı, Durdur ve ev dışından bağlantı iPhone ile denendi, kodda değişiklik gerekmedi.
 
 ## Ne yapar
 Telefondaki sayfadan sesle ya da yazıyla komut verirsin. Claude bilgisayarının ekranını görür, fareyi ve klavyeyi kullanır, uygulama ve site açar, dosyalarla çalışır. İstersen Ekran sekmesinden bilgisayarı parmağınla kendin yönetirsin.
 
 ## Bilgisayarda (Windows)
-1. PowerShell'de sırayla kur: `winget install Python.Python.3.13`, `winget install Git.Git`, `winget install Anthropic.ClaudeCode`, `winget install Tailscale.Tailscale`. Sonra PowerShell'i kapatıp aç.
+1. (Claude Code ayrıca şart değil, Jarvis'in paketiyle gelir: `.venv\Lib\site-packages\claude_agent_sdk\_bundled\claude.exe`.) PowerShell'de sırayla kur: `winget install Python.Python.3.13`, `winget install Git.Git`, `winget install Anthropic.ClaudeCode`, `winget install Tailscale.Tailscale`. Sonra PowerShell'i kapatıp aç.
 2. `claude auth login` yaz, kendi Claude hesabınla gir.
 3. Tailscale'i aç, hesap oluştur ve gir. Hesapta iki adımlı doğrulama açık olsun.
 4. Projeyi indir:
