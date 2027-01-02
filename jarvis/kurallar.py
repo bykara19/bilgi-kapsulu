@@ -82,7 +82,7 @@ def karar(arac: str, girdi: dict, tam_kontrol: bool, calisma: Path, pencere: str
         if _GIZLI_YOL.search(sade(goreli if goreli is not None else yol)) or _GIZLI_YOL.search(
                 sade(desen if arac == "Glob" else str(girdi.get("glob") or ""))):
             return KRITIK
-        if arac == "Glob" and (Path(str(girdi.get("pattern", ""))).is_absolute()
+        if arac == "Glob" and (Path(str(girdi.get("pattern", ""))).anchor
                                or ".." in str(girdi.get("pattern", ""))):
             goreli = None
         return IZIN if tam_kontrol or goreli is not None else SOR
