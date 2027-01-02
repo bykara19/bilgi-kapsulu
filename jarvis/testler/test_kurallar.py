@@ -12,6 +12,19 @@ E = k.ON_EK
 
 @pytest.mark.parametrize("arac,girdi,tam,pencere,beklenen", [
     (E + "ekran_goruntusu", {}, False, "", "izin"),
+    ("Grep", {"pattern": "x", "path": "/home/u/.ssh"}, True, "", "kritik"),
+    ("Grep", {"pattern": "x", "path": "/baska"}, False, "", "sor"),
+    ("Grep", {"pattern": "şifre alanı"}, False, "", "izin"),
+    ("Glob", {"pattern": "/home/u/**"}, False, "", "sor"),
+    ("Read", {"file_path": "/home/u/.claude/eklenti/yontem/SKILL.md"}, False, "", "izin"),
+    ("Read", {"file_path": "/home/u/.claude/eklenti/.env"}, True, "", "kritik"),
+    ("Read", {"file_path": "/home/u/.claude/eklenti/../gizli.json"}, False, "", "kritik"),
+    ("Write", {"file_path": "/home/u/.claude/eklenti/a.md"}, True, "", "kritik"),
+    ("WebFetch", {"url": "https://tr.wikipedia.org/wiki/Jarvis"}, False, "", "izin"),
+    ("WebFetch", {"url": "https://x.com/?q=" + "a" * 100}, False, "", "sor"),
+    ("WebFetch", {"url": "http://127.0.0.1:8765/"}, True, "", "sor"),
+    ("WebFetch", {"url": "https://ev.tail1.ts.net/"}, True, "", "sor"),
+    (E + "tikla", {"amac": "50 kredi ile üret"}, True, "", "kritik"),
     (E + "tikla", {"amac": "Menüyü aç"}, False, "", "sor"),
     (E + "tikla", {"amac": "Menüyü aç"}, True, "", "izin"),
     (E + "tikla", {"amac": "MESAJI GÖNDER"}, True, "", "kritik"),
@@ -37,4 +50,4 @@ E = k.ON_EK
     (E + "hafizaya_yaz", {"bilgi": "a"}, True, "", "sor"),
 ])
 def test_karar(arac, girdi, tam, pencere, beklenen):
-    assert k.karar(arac, girdi, tam, C, pencere) == beklenen
+    assert k.karar(arac, girdi, tam, C, pencere, [Path("/home/u/.claude/eklenti")]) == beklenen

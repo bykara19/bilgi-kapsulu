@@ -25,3 +25,5 @@ dialog{background:var(--yuzey);color:var(--yazi);border:2px solid var(--vurgu);b
 dialog.kritik{border-color:var(--kirmizi)}dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:20px}
 #onayBaslik{font-size:18px;overflow-wrap:anywhere}#onayPencere{color:var(--soluk)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 #gizliDeger{width:100%}#onayEkran{display:block;width:100%;border:1px solid var(--cizgi);border-radius:8px;margin:8px 0}#onayEkran.buyuk{width:250%;max-width:none}#evet{background:var(--vurgu);color:#1d1305;font-weight:700}
+#mesajlar figure{margin:0;align-self:flex-start;background:var(--yuzey);border-radius:12px;padding:10px 13px;max-width:88%}#mesajlar figcaption{margin-bottom:8px}#mesajlar img{display:block;max-width:100%;border-radius:8px}
+#raporMetin{white-space:pre-wrap;overflow-wrap:anywhere}#rapor .dizi{position:sticky;bottom:0}

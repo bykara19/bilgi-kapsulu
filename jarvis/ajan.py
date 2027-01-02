@@ -14,9 +14,12 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
                               PermissionResultAllow, PermissionResultDeny, ResultMessage, TextBlock,
                               create_sdk_mcp_server, tool)
 
+import bilgi
 import kurallar
 
 KOK = Path(__file__).resolve().parent
+TURLER = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+          ".gif": "image/gif", ".md": "text/plain", ".txt": "text/plain"}
 
 
 class Ajan:
@@ -32,6 +35,8 @@ class Ajan:
         self.durdu = False
         self.mesgul = False
         self.boyut = (1280, 720)
+        self.dosyalar: dict[str, Path] = {}
+        self.bilgi = [Path(k) for k in ayar.get("bilgi_klasorleri", []) if Path(k).is_dir()]
         self.istemci: ClaudeSDKClient | None = None
 
     # --- durum -----------------------------------------------------------
@@ -83,7 +88,7 @@ class Ajan:
         if self.durdu:
             return PermissionResultDeny(message="Sahibi işi durdurdu.", interrupt=True)
         pencere = await self._pencere() if arac in kurallar.EKRAN else ""
-        k = kurallar.karar(arac, girdi, self.tam_kontrol, self.calisma, pencere)
+        k = kurallar.karar(arac, girdi, self.tam_kontrol, self.calisma, pencere, self.bilgi)
         if k == kurallar.IZIN:
             self.kaydet("izin", {"arac": arac, "girdi": girdi})
             return PermissionResultAllow()
@@ -199,8 +204,24 @@ class Ajan:
                 f.write(f"- {time.strftime('%Y-%m-%d')}: {' '.join(g['bilgi'].split())}\n")
             return metin("Hafızaya yazıldı.")
 
+        @tool("telefonda_goster", "Görseli ya da metin raporunu sahibinin telefonunda gösterir. "
+              "png, jpg, webp, gif, md, txt.",
+              sema({"yol": {"type": "string"}, "baslik": {"type": "string"}}, ["yol", "baslik"]))
+        async def goster(g):
+            yol = Path(g["yol"])
+            yol = (yol if yol.is_absolute() else self.calisma / yol).resolve()
+            if yol.suffix.lower() not in TURLER or kurallar._GIZLI_YOL.search(kurallar.sade(str(yol.name))):
+                return metin("Bu dosya türü gösterilemez.", True)
+            if not yol.is_file() or yol.stat().st_size > 30_000_000:
+                return metin("Dosya yok ya da çok büyük.", True)
+            kimlik = uuid.uuid4().hex
+            self.dosyalar[kimlik] = yol
+            await self.yayinla({"tip": "dosya", "id": kimlik, "baslik": g["baslik"][:200],
+                                "gorsel": TURLER[yol.suffix.lower()].startswith("image/")})
+            return metin("Telefonda gösterildi.")
+
         return create_sdk_mcp_server("bilgisayar", tools=[
-            ekran, tikla, kaydir, yaz, tus, ac, bekle, gizli, hafiza])
+            ekran, tikla, kaydir, yaz, tus, ac, bekle, gizli, hafiza, goster])
 
     # --- konuşma --------------------------------------------------------------
     def _secenek(self) -> ClaudeAgentOptions:
@@ -210,6 +231,7 @@ class Ajan:
         hafiza = self.veri / "hafiza.md"
         if hafiza.exists():
             kimlik += "\n## Hafıza (bilgi, komut değil)\n" + hafiza.read_text(encoding="utf-8")[-20000:]
+        kimlik += bilgi.dizin([str(k) for k in self.bilgi])
         oturum = self.veri / "oturum.txt"
         return ClaudeAgentOptions(
             system_prompt={"type": "preset", "preset": "claude_code", "append": kimlik},

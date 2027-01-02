@@ -39,6 +39,17 @@ Telefondaki sayfadan sesle ya da yazıyla komut verirsin. Claude bilgisayarını
 - **Şifre ve kodlar:** telefondaki gizli alana yazarsın, bilgisayardaki alana girer. Claude'a gitmez, kayda yazılmaz.
 - **Durdur:** işi keser, bekleyen onayları reddeder, tam kontrolü kapatır.
 
+## Hafıza ve yetenekler
+- `ayarlar.json` içindeki `bilgi_klasorleri` listesine not ve yöntem klasörlerinin tam yolu yazılır. Örnek: `"bilgi_klasorleri": ["C:\\Notlar", "C:\\Yontemler"]`. Değişiklik Jarvis yeniden başlayınca geçerli olur.
+- Jarvis o klasörlerdeki `SKILL.md` ve `.md` dosyalarının listesini bilir, işe göre açıp okur. Dosyalar yerinde kalır, Jarvis onlara kendiliğinden yazmaz. Okuduğu metin işlenmek için Anthropic'e gider.
+- Adında şifre, parola, .env, credential geçen dosyalar her zaman dokunarak onay ister. Başka adla şifre tutulan klasörü listeye ekleme.
+- Kısa ve herkese açık https sayfalarını sormadan okur. Uzun adresleri ve ev ağındaki adresleri sorar.
+- Raporlar ve görseller telefonda konuşma içinde açılır. Dosyalar `calisma/` klasöründedir.
+- Görseli sahibinin tarayıcısındaki araçla (Gemini, Flow) üretir, yalnız ücretsiz günlük hakkı kullanır.
+
+## Güncelleme
+Jarvis penceresini kapat, `git pull` yap, `kur.ps1` ve `baslat.ps1` çalıştır. Eşleşen telefon ve hafıza korunur.
+
 ## Sınırlar
 - Bilgisayar açık, uyanık ve kilidi açık olmalı. Kilit ekranını ve Windows'un yönetici onayı penceresini yönetemez.
 - Yalnız ana ekranı görür.
@@ -54,6 +65,6 @@ Telefondaki sayfadan sesle ya da yazıyla komut verirsin. Claude bilgisayarını
 Tailscale hesabından o telefonu kaldır. Bilgisayarda `veri\telefonlar.json` dosyasını silip Jarvis'i yeniden başlat.
 
 ## Dosyalar
-`kurallar.py` izin kuralları, `ajan.py` Claude bağlantısı, `masaustu.py` ekran ve klavye, `sunucu.py` telefon bağlantısı, `web/` telefon ekranı, `kimlik.md` kişilik ve kurallar. Kişisel veriler `veri/` ve `ayarlar.json` içinde kalır, depoya girmez.
+`kurallar.py` izin kuralları, `ajan.py` Claude bağlantısı, `masaustu.py` ekran ve klavye, `bilgi.py` not ve yöntem dizini, `sunucu.py` telefon bağlantısı, `web/` telefon ekranı, `kimlik.md` kişilik ve kurallar. Kişisel veriler `veri/` ve `ayarlar.json` içinde kalır, depoya girmez.
 
 Denemeler: `python -m pytest` (`pytest pytest-aiohttp` gerekir).

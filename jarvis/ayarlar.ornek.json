@@ -6,5 +6,6 @@
   "caba": "medium",
   "tam_kontrol_dakika": 30,
   "onay_bekleme_saniye": 120,
-  "abonelikle_calis": true
+  "abonelikle_calis": true,
+  "bilgi_klasorleri": []
 }

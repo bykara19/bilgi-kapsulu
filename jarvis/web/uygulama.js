@@ -30,6 +30,7 @@ function al(m) {
     $('ad').textContent = m.ad; $('durum').textContent = m.mesgul ? 'Çalışıyor' : 'Hazır';
     $('tam').checked = m.tam; kalan = m.kalan; tamYaz();
   } else if (m.tip === 'soz') { ekle('o', m.metin); oku(m.metin); }
+  else if (m.tip === 'dosya') dosyaGoster(m);
   else if (m.tip === 'hata') { ekle('hata', m.metin); oku(m.metin); }
   else if (m.tip === 'onay' || m.tip === 'gizli_iste') { kuyruk.push(m); siradaki(); }
   else if (m.tip === 'kapandi') { kuyruk = kuyruk.filter(x => x.id !== m.id); if (soru && soru.id === m.id) kapatSoru(); siradaki(); }
@@ -39,6 +40,26 @@ function ekle(tur, metin) {
   const p = document.createElement('p'); p.className = tur; p.textContent = metin;
   $('mesajlar').append(p); $('sohbet').scrollTop = $('sohbet').scrollHeight;
 }
+
+function dosyaGoster(m) {
+  const k = document.createElement('figure'), b = document.createElement('figcaption'), yol = '/dosya/' + m.id;
+  b.textContent = m.baslik; k.append(b);
+  if (m.gorsel) {
+    const i = document.createElement('img'); i.src = yol; i.alt = m.baslik;
+    i.onload = () => { $('sohbet').scrollTop = $('sohbet').scrollHeight; }; k.append(i);
+  } else {
+    const d = document.createElement('button'); d.textContent = 'Raporu oku';
+    d.onclick = async () => {
+      const r = await fetch(yol).catch(() => null);
+      $('raporBaslik').textContent = m.baslik; $('raporMetin').textContent = r ? await r.text() : 'Bilgisayara ulaşılamıyor';
+      $('rapor').showModal(); $('rapor').scrollTop = 0;
+    };
+    k.append(d);
+  }
+  const bos = document.querySelector('.bos'); if (bos) bos.remove();
+  $('mesajlar').append(k); $('sohbet').scrollTop = $('sohbet').scrollHeight;
+}
+$('raporKapat').onclick = () => $('rapor').close();
 
 // --- onay ---
 function siradaki() {

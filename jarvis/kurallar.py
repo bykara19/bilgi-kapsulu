@@ -9,19 +9,21 @@ from __future__ import annotations
 import re
 import unicodedata
 from pathlib import Path
+from urllib.parse import urlsplit
 
 IZIN, SOR, KRITIK = "izin", "sor", "kritik"
 ON_EK = "mcp__bilgisayar__"
 
-OKUMA = {"Glob", "Grep", "WebSearch", "TodoWrite", "TaskCreate", "TaskUpdate", "TaskList",
+OKUMA = {"WebSearch", "TodoWrite", "TaskCreate", "TaskUpdate", "TaskList",
          "TaskGet", "ToolSearch", ON_EK + "ekran_goruntusu", ON_EK + "bekle",
          ON_EK + "gizli_bilgi_iste"}
+DOSYA_OKU = {"Read", "Glob", "Grep"}
 EKRAN = {ON_EK + a for a in ("tikla", "kaydir", "yaz", "tus_bas", "ac")}
 KOMUT = {"Bash", "PowerShell"}
 DOSYA = {"Write", "Edit", "NotebookEdit"}
 
 _KRITIK_SOZ = re.compile(
-    r"\b(gonder|yolla|ilet|sil(?!in)|kaldir|satin|siparis|ode|odeme|havale|transfer|yayinla|paylas|"
+    r"\b(gonder|yolla|ilet|sil(?!in)|kaldir|satin|kredi|siparis|ode|odeme|havale|transfer|yayinla|paylas|"
     r"yukle|onayla|kabul|imzala|abone|iptal|hesab|kart|sozlesme|"
     r"send|submit|delete|remove|erase|buy|purchase|order|checkout|pay|publish|post|upload|"
     r"accept|agree|confirm|subscribe|cancel|install|uninstall|format)|(sifre|parola|password)\w*\s+(degis|sifirla|yenile|change|reset)")
@@ -48,16 +50,46 @@ def _icinde(yol: str, kok: Path) -> bool:
         return False
 
 
-def karar(arac: str, girdi: dict, tam_kontrol: bool, calisma: Path, pencere: str = "") -> str:
+def _sade_adres(adres: str) -> bool:
+    """Kısa, herkese açık https adresi. Uzun ya da yerel adres veri taşıyabilir, sorulur."""
+    try:
+        u = urlsplit(adres)
+        ev = (u.hostname or "").rstrip(".")
+        return (u.scheme == "https" and len(adres) <= 200 and len(u.query) <= 80 and "@" not in u.netloc
+                and u.port in (None, 443) and bool(re.search(r"\.[a-z]{2,}$", ev))
+                and not ev.endswith((".local", ".internal", ".lan", ".ts.net")))
+    except ValueError:
+        return False
+
+
+def _goreli(yol: str, calisma: Path, kokler: list[Path]) -> str | None:
+    """Yol bir bilgi klasörünün ya da çalışma klasörünün içindeyse ona göre yolu."""
+    for k in [calisma, *kokler]:
+        if _icinde(yol, k):
+            p = Path(yol)
+            return str((p if p.is_absolute() else k / p).resolve().relative_to(k.resolve()))
+    return None
+
+
+def karar(arac: str, girdi: dict, tam_kontrol: bool, calisma: Path, pencere: str = "",
+          bilgi: list[Path] | None = None) -> str:
     if arac in OKUMA:
         return IZIN
-    if arac == "Read":
-        yol = str(girdi.get("file_path", ""))
-        if _GIZLI_YOL.search(sade(yol)):
+    if arac in DOSYA_OKU:
+        yol = str(girdi.get("file_path") or girdi.get("path") or calisma)
+        goreli = _goreli(yol, calisma, bilgi or [])
+        desen = f"{girdi.get('glob') or ''} {girdi.get('pattern') or ''}" if arac != "Read" else ""
+        if _GIZLI_YOL.search(sade(goreli if goreli is not None else yol)) or _GIZLI_YOL.search(
+                sade(desen if arac == "Glob" else str(girdi.get("glob") or ""))):
             return KRITIK
-        return IZIN if tam_kontrol or _icinde(yol, calisma) else SOR
+        if arac == "Glob" and (Path(str(girdi.get("pattern", ""))).is_absolute()
+                               or ".." in str(girdi.get("pattern", ""))):
+            goreli = None
+        return IZIN if tam_kontrol or goreli is not None else SOR
     if arac == "WebFetch":
-        return IZIN if tam_kontrol else SOR
+        return IZIN if _sade_adres(str(girdi.get("url", ""))) else SOR
+    if arac == ON_EK + "telefonda_goster":
+        return IZIN  # Yalnız sahibinin eşleşmiş telefonuna gider. Dosya türünü araç denetler.
     if arac in DOSYA:
         yol = str(girdi.get("file_path") or girdi.get("notebook_path") or "")
         if _GIZLI_YOL.search(sade(yol)) or _CALISIR.search(sade(yol)):

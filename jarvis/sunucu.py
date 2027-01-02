@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 
 from aiohttp import WSMsgType, web
 
-from ajan import KOK, Ajan
+from ajan import KOK, TURLER, Ajan
 
 CEREZ = "jarvis_anahtar"
 AJAN: web.AppKey = web.AppKey("ajan", Ajan)
@@ -104,6 +104,15 @@ async def ekran(istek: web.Request) -> web.Response:
     return web.Response(body=resim, content_type="image/jpeg")
 
 
+async def dosya(istek: web.Request) -> web.Response:
+    yol = istek.app[AJAN].dosyalar.get(istek.match_info["id"])
+    if not yol or not yol.is_file():
+        raise web.HTTPNotFound(text="Dosya artık yok")
+    govde = await asyncio.to_thread(yol.read_bytes)
+    tur = TURLER[yol.suffix.lower()]
+    return web.Response(body=govde, content_type=tur, charset="utf-8" if tur == "text/plain" else None)
+
+
 async def elle(a: Ajan, m: dict) -> None:
     """Sahibinin parmağıyla yaptığı işler. Onay sorulmaz, çünkü yapan kendisidir."""
     e, masa = m.get("eylem"), a.masa
@@ -180,6 +189,7 @@ def uygulama(ayar: dict, masa, veri: Path = KOK / "veri", eslestir: bool = False
 
     app.cleanup_ctx.append(yasam)
     app.add_routes([web.get("/", ana), web.post("/esles", esles), web.get("/ekran.jpg", ekran),
+                    web.get("/dosya/{id}", dosya),
                     web.get("/ben", ben), web.get("/ws", ws),
                     web.static("/web", KOK / "web")])
     return app

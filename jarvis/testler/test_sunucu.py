@@ -110,3 +110,14 @@ async def test_durdur_bekleyeni_reddeder(ortam):
     assert isinstance(await g, PermissionResultDeny)
     assert not a.tam_kontrol
     assert isinstance(await a.izin(kurallar.ON_EK + "ekran_goruntusu", {}), PermissionResultDeny)
+
+
+async def test_dosya_yalniz_eslesene(ortam):
+    c, app, _, veri, h = ortam
+    (veri / "r.md").write_text("<b>rapor</b>", encoding="utf-8")
+    app[sunucu.AJAN].dosyalar["abc"] = veri / "r.md"
+    assert (await c.get("/dosya/abc")).status == 401
+    await esles(c, app, h)
+    r = await c.get("/dosya/abc")
+    assert r.status == 200 and r.content_type == "text/plain"
+    assert (await c.get("/dosya/yok")).status == 404
